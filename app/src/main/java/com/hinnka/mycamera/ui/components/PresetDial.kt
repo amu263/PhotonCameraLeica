@@ -119,8 +119,6 @@ internal fun presetDisplayName(preset: CameraPreset): String {
         "builtin_leica_m9_moment" -> stringResource(R.string.preset_builtin_leica_m9_moment)
         "builtin_leica_classic" -> stringResource(R.string.preset_builtin_leica_classic)
         "builtin_leica_vivid" -> stringResource(R.string.preset_builtin_leica_vivid)
-        "builtin_leica_neural_classic" -> stringResource(R.string.preset_builtin_leica_neural_classic)
-        "builtin_leica_neural_vivid" -> stringResource(R.string.preset_builtin_leica_neural_vivid)
         else -> preset.name
     }
 }

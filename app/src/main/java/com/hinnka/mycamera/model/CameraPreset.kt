@@ -263,25 +263,6 @@ data class CameraPreset(
                 frameId = "leica",
                 isBuiltIn = true
             ),
-            // 神经网络直出：先整幅标准显影，再由 on-device 模型重新显影（见 LeicaNeuralEngine）
-            CameraPreset(
-                id = "builtin_leica_neural_classic",
-                name = "builtin_leica_neural_classic",
-                lutId = "leica_neural_classic",
-                colorRecipe = ColorRecipeParams.DEFAULT,
-                effects = EffectParams.DEFAULT,
-                frameId = "leica",
-                isBuiltIn = true
-            ),
-            CameraPreset(
-                id = "builtin_leica_neural_vivid",
-                name = "builtin_leica_neural_vivid",
-                lutId = "leica_neural_vivid",
-                colorRecipe = ColorRecipeParams.DEFAULT,
-                effects = EffectParams.DEFAULT,
-                frameId = "leica",
-                isBuiltIn = true
-            ),
             CameraPreset(
                 id = "builtin_cinematic",
                 name = "builtin_cinematic",
