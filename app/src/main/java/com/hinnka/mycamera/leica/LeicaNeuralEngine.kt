@@ -67,6 +67,7 @@ internal object LeicaNeuralEngine {
         val fine: FloatArray, val fineHeight: Int, val fineWidth: Int, val fineChannels: Int,
         val prior: FloatArray, val priorHeight: Int, val priorWidth: Int, val priorChannels: Int,
         val grid1: FloatArray, val grid2: FloatArray,
+        val grid1Shape: LongArray, val grid2Shape: LongArray,
     )
 
     @Volatile
@@ -186,7 +187,7 @@ internal object LeicaNeuralEngine {
                 return Controls(
                     fine.values, fine.shape[2].toInt(), fine.shape[3].toInt(), fine.shape[1].toInt(),
                     prior.values, prior.shape[2].toInt(), prior.shape[3].toInt(), prior.shape[1].toInt(),
-                    grid1.values, grid2.values,
+                    grid1.values, grid2.values, grid1.shape, grid2.shape,
                 )
             }
         }
@@ -269,16 +270,13 @@ internal object LeicaNeuralEngine {
                         environment, directBuffer(priorPatch, priorPatch.size),
                         longArrayOf(1, controls.priorChannels.toLong(), patchHeight.toLong(), patchWidth.toLong()),
                     )
-                    val gridHeight = 8
-                    val gridWidth1 = controls.grid1.size / (GRID1_CHANNELS * gridHeight)
-                    val gridWidth2 = controls.grid2.size / (GRID2_CHANNELS * gridHeight)
                     inputs["grid1"] = OnnxTensor.createTensor(
                         environment, directBuffer(controls.grid1, controls.grid1.size),
-                        longArrayOf(1, GRID1_CHANNELS.toLong(), gridHeight.toLong(), gridWidth1.toLong()),
+                        controls.grid1Shape,
                     )
                     inputs["grid2"] = OnnxTensor.createTensor(
                         environment, directBuffer(controls.grid2, controls.grid2.size),
-                        longArrayOf(1, GRID2_CHANNELS.toLong(), gridHeight.toLong(), gridWidth2.toLong()),
+                        controls.grid2Shape,
                     )
                     inputs["position"] = OnnxTensor.createTensor(
                         environment, directBuffer(position, position.size),

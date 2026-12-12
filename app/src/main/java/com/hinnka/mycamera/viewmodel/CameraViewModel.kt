@@ -6107,6 +6107,16 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     imagingTuning = settings.rawTuningImaging.profile,
                     imagingTuningJson = settings.rawTuningImaging.json,
                 )
+
+                // 专业模式同样要走神经网络：RAW 堆栈落盘后再就地重新显影
+                val neuralStyle = settings.leicaNeuralStyle
+                if (neuralStyle != null) {
+                    LeicaNeuralEngine.developInPlace(
+                        context,
+                        GalleryManager.getPhotoFile(context, photoId),
+                        neuralStyle,
+                    )
+                }
             }
             if (isRawStack && GalleryManager.getPhotoFile(context, photoId).length() == 0L) {
                 if (captureInfo.isUltraHighResolutionRaw) {
