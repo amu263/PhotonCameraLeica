@@ -172,7 +172,16 @@ internal object LeicaNeuralEngine {
 
             val sessions = models(context, style)
             val controls = analyse(sessions, linear, width, height)
-            val graded = renderTiles(sessions, linear, width, height, controls, style, onProgress)
+            LeicaNeuralProgress.begin(context)
+            val graded = try {
+                renderTiles(sessions, linear, width, height, controls, style) { done, total ->
+                    val percent = if (total <= 0) 0 else done * 100 / total
+                    LeicaNeuralProgress.update(context, percent)
+                    onProgress(done, total)
+                }
+            } finally {
+                LeicaNeuralProgress.end(context, true)
+            }
             val encoded = encode(graded, width, height)
             applyM9Grain(encoded, iso)
 

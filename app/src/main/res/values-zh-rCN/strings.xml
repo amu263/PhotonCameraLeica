@@ -1618,5 +1618,8 @@
     <string name="preset_builtin_leica_neural_classic">徕卡神经经典</string>
     <string name="preset_builtin_leica_neural_vivid">徕卡神经生动</string>
     <string name="leica_neural_attribution">徕卡神经眼光：Jiangtherapee-to-Leica</string>
-    <string name="settings_leica_neural">徕卡神经网络</string>
+    <string name="settings_leica_neural">徕卡影调</string>
+    <string name="leica_neural_developing">徕卡影调渲染中…</string>
+    <string name="leica_neural_done">徕卡影调已完成</string>
+    <string name="leica_neural_failed">徕卡影调失败</string>
 </resources>
