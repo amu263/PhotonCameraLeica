@@ -1659,4 +1659,5 @@
     <string name="preset_builtin_leica_neural_classic">Leica Neural Classic</string>
     <string name="preset_builtin_leica_neural_vivid">Leica Neural Vivid</string>
     <string name="leica_neural_attribution">Leica neural look by Jiangtherapee-to-Leica</string>
+    <string name="settings_leica_neural">Leica neural develop</string>
 </resources>

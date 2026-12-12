@@ -346,6 +346,9 @@ private fun M3QuickSettingsSheetContent(
     onOpenRenderingEngine: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    var leicaNeuralEnabled by com.hinnka.mycamera.ui.prefs.rememberPreference(
+        com.hinnka.mycamera.data.UserPreferences::leicaNeuralEnabled,
+    )
     val isPhoto = uiState.captureMode.isPhoto
     val sanitizedRatios = remember(uiState.topSheetAspectRatios) {
         AspectRatio.sanitizeTopSheetRatios(uiState.topSheetAspectRatios)
@@ -466,6 +469,12 @@ private fun M3QuickSettingsSheetContent(
                 }
 
                 M3QuickTileRow {
+                    M3ExpressiveToggleCard(
+                        title = stringResource(R.string.settings_leica_neural),
+                        checked = leicaNeuralEnabled,
+                        onCheckedChange = { leicaNeuralEnabled = it },
+                        modifier = Modifier.weight(1f)
+                    )
                     M3ExpressiveToggleCard(
                         title = stringResource(R.string.settings_ultra_hdr_gain_map),
                         checked = uiState.ultraHdrEnabled,

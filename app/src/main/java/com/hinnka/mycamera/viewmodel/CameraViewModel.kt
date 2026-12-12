@@ -166,6 +166,7 @@ private data class CaptureSettingsSnapshot(
     val blackBorderCrop: RawBlackBorderCrop,
     val multipleExposure: Boolean,
     val computationalDepthModel: Deferred<String>?,
+    val leicaNeuralStyle: String? = null,
     val photoId: String = UUID.randomUUID().toString(),
     val galleryRegistration: CompletableDeferred<Unit> = CompletableDeferred(),
     // Exposure matching needs the unfiltered source; UI placeholders need the displayed look.
@@ -3375,6 +3376,10 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun snapshotCaptureSettings(): CaptureSettingsSnapshot {
         val look = currentLutLook.value
+        // 徕卡神经开关打开时，首次显影必须是中性的：否则网络会在已调色的帧上二次显影
+        val neuralStyle = if (userPreferencesRepository.current.leicaNeuralEnabled) {
+            if (look.id.endsWith("classic")) "classic" else "vivid"
+        } else null
         val captureState = state.value
         val computationalDepthModel = if (captureState.captureMode == CaptureMode.PORTRAIT &&
             captureState.isVirtualApertureEnabled
@@ -3389,7 +3394,8 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         return CaptureSettingsSnapshot(
             state = captureState,
             preferences = userPreferencesRepository.current,
-            lutId = look.id,
+            lutId = if (neuralStyle != null) "leica_neural_identity" else look.id,
+            leicaNeuralStyle = neuralStyle,
             frameId = currentFrameId,
             recipe = look.recipe,
             photoColorRecipeEdits = look.photoColorRecipeEdits(),
@@ -5670,11 +5676,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 )
 
                 // 徕卡神经网络直出：标准显影已落盘，再由离线模型就地重新显影同一帧
-                val neuralStyle = when (lutIdToSave) {
-                    "leica_neural_classic" -> "classic"
-                    "leica_neural_vivid" -> "vivid"
-                    else -> null
-                }
+                val neuralStyle = settings.leicaNeuralStyle
                 if (neuralStyle != null && !isRawCapture) {
                     LeicaNeuralEngine.developInPlace(
                         context,

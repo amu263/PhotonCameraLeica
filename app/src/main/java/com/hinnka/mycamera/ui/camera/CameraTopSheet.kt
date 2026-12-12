@@ -163,6 +163,9 @@ fun CameraTopSheet(
     var expandedMenu by remember(captureMode) { mutableStateOf<QuickSettingMenuId?>(null) }
     var showRenderingEngineSheet by rememberSaveable { mutableStateOf(false) }
     var showContentManagementOptions by rememberSaveable { mutableStateOf(false) }
+    var leicaNeuralEnabled by com.hinnka.mycamera.ui.prefs.rememberPreference(
+        com.hinnka.mycamera.data.UserPreferences::leicaNeuralEnabled,
+    )
     val renderingEngineSheetVisible = visible && useRaw && showRenderingEngineSheet
     val showTopPanel = visible && !renderingEngineSheetVisible
     val panelVisibility = visibilityState ?: remember { MutableTransitionState(showTopPanel) }
@@ -304,6 +307,12 @@ fun CameraTopSheet(
                                 modifier = itemModifier
                             )
                         }
+                        QuickSettingToggle(
+                            title = stringResource(R.string.settings_leica_neural),
+                            checked = leicaNeuralEnabled,
+                            onCheckedChange = { leicaNeuralEnabled = it },
+                            modifier = itemModifier
+                        )
                         QuickSettingToggle(
                             title = stringResource(R.string.settings_ultra_hdr_gain_map),
                             checked = ultraHdrEnabled,

@@ -174,6 +174,9 @@ class UserPreferences internal constructor(
     var rawPreviewStream by enum("raw_preview_stream", RawPreviewStream.deviceDefault)
     var videoCodec by enum("video_codec", com.hinnka.mycamera.video.VideoCodec.H264)
     var ultraHdrGainMapEnabled by bool("auto_enable_hdr_for_hdr_capture", false)
+    // 徕卡神经网络直出：快门后由离线模型重新显影同一帧
+    var leicaNeuralEnabled by bool("leica_neural_enabled", false)
+    var leicaNeuralStyle by string("leica_neural_style", "vivid")
     var phantomMode by bool("phantom_mode", false)
     var widgetTheme by enum("widget_theme", WidgetTheme.FOLLOW_SYSTEM)
     var referencePhotoUrl by nullableString("reference_photo_url")
