@@ -3163,6 +3163,7 @@ fun SettingsScreen(
                 SettingsPage.HELP_ABOUT -> {
                     // 帮助与关于
                     val isGoogleFlavor = BuildConfig.FLAVOR == "google"
+                    val attributionContext = androidx.compose.ui.platform.LocalContext.current
 
                     SettingsSection(
                         title = stringResource(R.string.settings_section_help_about),
@@ -3201,6 +3202,45 @@ fun SettingsScreen(
                             )
                         }
 
+                        // Jiangtherapee-to-Leica 署名：PolyForm Noncommercial 要求在同一界面标注并链回仓库
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    runCatching {
+                                        attributionContext.startActivity(
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://github.com/y-g-jiang/Jiangtherapee-To-Leica"),
+                                            ),
+                                        )
+                                    }
+                                }
+                                .padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.leica_neural_attribution),
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Normal
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "github.com/y-g-jiang/Jiangtherapee-To-Leica",
+                                    color = Color.White.copy(alpha = 0.6f),
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp
+                                )
+                            }
+                        }
+
+                        HorizontalDivider(
+                            color = Color.White.copy(alpha = 0.1f),
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
                         if (!isGoogleFlavor) {
                             HorizontalDivider(
                                 color = Color.White.copy(alpha = 0.1f),

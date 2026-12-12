@@ -880,6 +880,8 @@
     <string name="preset_builtin_monochrome">สารคดีขาวดำ</string>
     <string name="preset_builtin_cinematic">ภาพยนตร์กว้าง</string>
     <string name="preset_builtin_leica_m9_moment">ช่วงเวลาไลก้า</string>
+    <string name="preset_builtin_leica_classic">ไลก้า คลาสสิก</string>
+    <string name="preset_builtin_leica_vivid">ไลก้า สดใส</string>
     <string name="preset_save">บันทึก</string>
     <string name="preset_reset">รีเซ็ต</string>
     <string name="preset_revert">คืนค่า</string>

@@ -215,4 +215,7 @@ dependencies {
     implementation("com.google.ai.edge.litert:litert:2.3.2")
     implementation("com.google.ai.edge.litert:litert-gpu:2.3.2")
     implementation("com.google.ai.edge.litert:litert-support:2.3.2")
+
+    // Leica neural develop engine (Jiangtherapee-to-Leica colour model)
+    implementation(libs.onnxruntime.android)
 }

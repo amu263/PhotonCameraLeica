@@ -1200,6 +1200,8 @@
     <string name="preset_builtin_monochrome">黑白紀實</string>
     <string name="preset_builtin_cinematic">電影寬幅</string>
     <string name="preset_builtin_leica_m9_moment">徠卡一瞬</string>
+    <string name="preset_builtin_leica_classic">徠卡經典</string>
+    <string name="preset_builtin_leica_vivid">徠卡生動</string>
     <string name="preset_save">儲存</string>
     <string name="preset_reset">重設</string>
     <string name="preset_revert">還原</string>

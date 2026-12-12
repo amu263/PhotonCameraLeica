@@ -236,6 +236,52 @@ data class CameraPreset(
                 frameId = "leica",
                 isBuiltIn = true
             ),
+            // 徕卡直出：JTL 显影链路与徕卡色彩科学编译成 33³ LUT，快门按下即得成片
+            CameraPreset(
+                id = "builtin_leica_classic",
+                name = "builtin_leica_classic",
+                lutId = "leica_classic",
+                colorRecipe = ColorRecipeParams.DEFAULT,
+                effects = EffectParams.DEFAULT.copy(
+                    vignette = -0.16f,
+                    filmGrain = 0.15f,
+                    clarity = 0.04f,
+                ),
+                frameId = "leica",
+                isBuiltIn = true
+            ),
+            CameraPreset(
+                id = "builtin_leica_vivid",
+                name = "builtin_leica_vivid",
+                lutId = "leica_vivid",
+                colorRecipe = ColorRecipeParams.DEFAULT,
+                effects = EffectParams.DEFAULT.copy(
+                    vignette = -0.10f,
+                    filmGrain = 0.10f,
+                    clarity = 0.02f,
+                ),
+                frameId = "leica",
+                isBuiltIn = true
+            ),
+            // 神经网络直出：先整幅标准显影，再由 on-device 模型重新显影（见 LeicaNeuralEngine）
+            CameraPreset(
+                id = "builtin_leica_neural_classic",
+                name = "builtin_leica_neural_classic",
+                lutId = "leica_neural_classic",
+                colorRecipe = ColorRecipeParams.DEFAULT,
+                effects = EffectParams.DEFAULT,
+                frameId = "leica",
+                isBuiltIn = true
+            ),
+            CameraPreset(
+                id = "builtin_leica_neural_vivid",
+                name = "builtin_leica_neural_vivid",
+                lutId = "leica_neural_vivid",
+                colorRecipe = ColorRecipeParams.DEFAULT,
+                effects = EffectParams.DEFAULT,
+                frameId = "leica",
+                isBuiltIn = true
+            ),
             CameraPreset(
                 id = "builtin_cinematic",
                 name = "builtin_cinematic",

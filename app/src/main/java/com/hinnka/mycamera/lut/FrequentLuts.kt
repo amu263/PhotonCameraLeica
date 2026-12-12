@@ -2,7 +2,7 @@ package com.hinnka.mycamera.lut
 
 import com.hinnka.mycamera.data.UserPreferences
 
-private val DEFAULT_FREQUENT_LUT_IDS = listOf("standard", "leica_m9", "monochrome", "cc", "ricoh_negative")
+private val DEFAULT_FREQUENT_LUT_IDS = listOf("standard", "leica_m9", "leica_classic", "monochrome", "cc", "ricoh_negative")
 
 /** 只初始化一次；默认推荐的计数为零，不伪造用户使用记录。 */
 fun UserPreferences.initializeFrequentLuts(luts: List<LutInfo>) {

@@ -45,6 +45,7 @@ import com.hinnka.mycamera.frame.FrameInfo
 import com.hinnka.mycamera.frame.FramePreviewFactory
 import com.hinnka.mycamera.frame.FramePreviewSelection
 import com.hinnka.mycamera.gallery.GalleryManager
+import com.hinnka.mycamera.leica.LeicaNeuralEngine
 import com.hinnka.mycamera.gallery.MediaMetadata
 import com.hinnka.mycamera.gallery.PhotoColorRecipeEdits
 import com.hinnka.mycamera.gallery.PhotoSavePath
@@ -5667,6 +5668,20 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     rawNoiseProfileId = settings.rawTuningSettings.rawNoiseProfileId,
                     imagingTuningJson = if (isRawCapture) settings.rawTuningImaging.json else null,
                 )
+
+                // 徕卡神经网络直出：标准显影已落盘，再由离线模型就地重新显影同一帧
+                val neuralStyle = when (lutIdToSave) {
+                    "leica_neural_classic" -> "classic"
+                    "leica_neural_vivid" -> "vivid"
+                    else -> null
+                }
+                if (neuralStyle != null && !isRawCapture) {
+                    LeicaNeuralEngine.developInPlace(
+                        context,
+                        GalleryManager.getPhotoFile(context, photoId),
+                        neuralStyle,
+                    )
+                }
             }
             if (isRawCapture && GalleryManager.getPhotoFile(context, photoId).length() == 0L) return
             PLog.d(TAG, "Image saved: $photoId, LUT: $lutIdToSave, Frame: $frameIdToSave")

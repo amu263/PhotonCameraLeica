@@ -1384,6 +1384,8 @@
     <string name="preset_builtin_monochrome">Monochrome</string>
     <string name="preset_builtin_cinematic">Cinématographique</string>
     <string name="preset_builtin_leica_m9_moment">Instant Leica</string>
+    <string name="preset_builtin_leica_classic">Leica Classique</string>
+    <string name="preset_builtin_leica_vivid">Leica Vif</string>
     <string name="preset_save">Enregistrer</string>
     <string name="preset_reset">Réinitialiser</string>
     <string name="preset_revert">Rétablir</string>

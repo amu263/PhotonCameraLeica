@@ -1212,6 +1212,8 @@
     <string name="preset_builtin_monochrome">Монохром</string>
     <string name="preset_builtin_cinematic">Кинематографичный</string>
     <string name="preset_builtin_leica_m9_moment">Leica Moment</string>
+    <string name="preset_builtin_leica_classic">Leica Classic</string>
+    <string name="preset_builtin_leica_vivid">Leica Vivid</string>
     <string name="preset_save">Сохранить</string>
     <string name="preset_reset">Сбросить</string>
     <string name="preset_revert">Вернуть</string>

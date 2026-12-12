@@ -584,4 +584,6 @@
     <string name="quick_settings_presets">Presets</string>
     <string name="settings_classic_viewfinder_rounded_corners">Abgerundeter Sucher</string>
     <string name="settings_classic_viewfinder_rounded_corners_description">Rundet die Ecken des Suchers in der klassischen Oberfläche ab</string>
+    <string name="preset_builtin_leica_classic">Leica Klassisch</string>
+    <string name="preset_builtin_leica_vivid">Leica Lebendig</string>
 </resources>

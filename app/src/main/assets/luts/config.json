@@ -62,6 +62,46 @@
       "isVip": false
     },
     {
+      "id": "leica_classic",
+      "name": {
+        "en": "Leica Classic",
+        "zh": "徕卡经典"
+      },
+      "path": "digital/leica_classic.plut",
+      "category": "Digital",
+      "isVip": false
+    },
+    {
+      "id": "leica_vivid",
+      "name": {
+        "en": "Leica Vivid",
+        "zh": "徕卡生动"
+      },
+      "path": "digital/leica_vivid.plut",
+      "category": "Digital",
+      "isVip": false
+    },
+    {
+      "id": "leica_neural_classic",
+      "name": {
+        "en": "Leica Neural Classic",
+        "zh": "徕卡神经经典"
+      },
+      "path": "digital/leica_neural_identity.plut",
+      "category": "Digital",
+      "isVip": false
+    },
+    {
+      "id": "leica_neural_vivid",
+      "name": {
+        "en": "Leica Neural Vivid",
+        "zh": "徕卡神经生动"
+      },
+      "path": "digital/leica_neural_identity.plut",
+      "category": "Digital",
+      "isVip": false
+    },
+    {
       "id": "lumix_s9",
       "name": {
         "en": "LUMIX S9",

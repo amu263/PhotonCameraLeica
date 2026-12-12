@@ -1245,6 +1245,8 @@
     <string name="preset_builtin_monochrome">Monochrome</string>
     <string name="preset_builtin_cinematic">Cinematic</string>
     <string name="preset_builtin_leica_m9_moment">Leica Moment</string>
+    <string name="preset_builtin_leica_classic">Leica Classic</string>
+    <string name="preset_builtin_leica_vivid">Leica Vivid</string>
     <string name="preset_save">Save</string>
     <string name="preset_reset">Reset</string>
     <string name="preset_revert">Revert</string>
@@ -1654,4 +1656,7 @@
     <string name="quick_settings_presets">Presets</string>
     <string name="settings_classic_viewfinder_rounded_corners">Rounded Viewfinder Corners</string>
     <string name="settings_classic_viewfinder_rounded_corners_description">Apply rounded corners to the viewfinder in Classic UI</string>
+    <string name="preset_builtin_leica_neural_classic">Leica Neural Classic</string>
+    <string name="preset_builtin_leica_neural_vivid">Leica Neural Vivid</string>
+    <string name="leica_neural_attribution">Leica neural look by Jiangtherapee-to-Leica</string>
 </resources>
