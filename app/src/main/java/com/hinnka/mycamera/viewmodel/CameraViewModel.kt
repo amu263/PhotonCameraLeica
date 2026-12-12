@@ -3394,7 +3394,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
         return CaptureSettingsSnapshot(
             state = captureState,
             preferences = userPreferencesRepository.current,
-            lutId = if (neuralStyle != null) "leica_neural_identity" else look.id,
+            lutId = if (neuralStyle != null) "leica_neural_identity_" + neuralStyle else look.id,
             leicaNeuralStyle = neuralStyle,
             frameId = currentFrameId,
             recipe = look.recipe,
@@ -5675,15 +5675,6 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     imagingTuningJson = if (isRawCapture) settings.rawTuningImaging.json else null,
                 )
 
-                // 徕卡神经网络直出：标准显影已落盘，再由离线模型就地重新显影同一帧
-                val neuralStyle = settings.leicaNeuralStyle
-                if (neuralStyle != null && !isRawCapture) {
-                    LeicaNeuralEngine.developInPlace(
-                        context,
-                        GalleryManager.getPhotoFile(context, photoId),
-                        neuralStyle,
-                    )
-                }
             }
             if (isRawCapture && GalleryManager.getPhotoFile(context, photoId).length() == 0L) return
             PLog.d(TAG, "Image saved: $photoId, LUT: $lutIdToSave, Frame: $frameIdToSave")
@@ -6107,16 +6098,6 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                     imagingTuning = settings.rawTuningImaging.profile,
                     imagingTuningJson = settings.rawTuningImaging.json,
                 )
-
-                // 专业模式同样要走神经网络：RAW 堆栈落盘后再就地重新显影
-                val neuralStyle = settings.leicaNeuralStyle
-                if (neuralStyle != null) {
-                    LeicaNeuralEngine.developInPlace(
-                        context,
-                        GalleryManager.getPhotoFile(context, photoId),
-                        neuralStyle,
-                    )
-                }
             }
             if (isRawStack && GalleryManager.getPhotoFile(context, photoId).length() == 0L) {
                 if (captureInfo.isUltraHighResolutionRaw) {

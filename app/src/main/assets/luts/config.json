@@ -82,6 +82,26 @@
       "isVip": false
     },
     {
+      "id": "leica_neural_identity_classic",
+      "name": {
+        "en": "Leica Neural Classic (develop)",
+        "zh": "徕卡神经经典（显影）"
+      },
+      "path": "digital/leica_neural_identity.plut",
+      "category": "Digital",
+      "isVip": false
+    },
+    {
+      "id": "leica_neural_identity_vivid",
+      "name": {
+        "en": "Leica Neural Vivid (develop)",
+        "zh": "徕卡神经生动（显影）"
+      },
+      "path": "digital/leica_neural_identity.plut",
+      "category": "Digital",
+      "isVip": false
+    },
+    {
       "id": "leica_neural_classic",
       "name": {
         "en": "Leica Neural Classic",

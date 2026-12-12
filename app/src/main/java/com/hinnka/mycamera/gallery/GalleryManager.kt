@@ -12,6 +12,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.FileObserver
+import com.hinnka.mycamera.leica.LeicaNeuralEngine
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
@@ -3039,6 +3040,12 @@ object GalleryManager {
                 previewBitmap = mirroredPreview
             }
 
+            // 徕卡神经网络：照片模式同样先显影再写盘/导出
+            LeicaNeuralEngine.styleForLut(metadata.lutId)?.let { style ->
+                LeicaNeuralEngine.developBitmap(context, checkNotNull(previewBitmap), style, metadata.iso ?: 400)
+                    ?.let { developed -> previewBitmap = developed }
+            }
+
             val originalFile = writeInternalOriginalPhoto(photoDir, checkNotNull(previewBitmap), photoQuality)
                 ?: return@withContext
             PLog.d(TAG, "saveYuvPhoto internal original saved=${originalFile.name}")
@@ -3496,6 +3503,12 @@ object GalleryManager {
             }
             hdrSidecarTexture = rawResult.hdrSidecarTexture
             var bitmap = rawResult.sdrBitmap
+
+            // 徕卡神经网络：在写盘与导出之前就地显影，成片与图库是同一份结果
+            LeicaNeuralEngine.styleForLut(updatedMetadata.lutId)?.let { style ->
+                LeicaNeuralEngine.developBitmap(context, bitmap, style, updatedMetadata.iso ?: 400)
+                    ?.let { developed -> bitmap = developed }
+            }
 
             if (updatedMetadata.isMirrored) {
                 bitmap = BitmapUtils.flipHorizontal(bitmap)
@@ -5033,6 +5046,11 @@ object GalleryManager {
             }
             hdrSidecarTexture = rawResult.hdrSidecarTexture
             var bitmap = rawResult.sdrBitmap
+            // 徕卡神经网络：堆栈渲染完成后、写盘与导出之前就地显影
+            LeicaNeuralEngine.styleForLut(updatedMetadata.lutId)?.let { style ->
+                LeicaNeuralEngine.developBitmap(context, bitmap, style, updatedMetadata.iso ?: 400)
+                    ?.let { developed -> bitmap = developed }
+            }
             if (updatedMetadata.isMirrored) {
                 bitmap = BitmapUtils.flipHorizontal(bitmap)
             }

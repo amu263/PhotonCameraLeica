@@ -35,6 +35,8 @@ internal object LeicaNeuralEngine {
     private const val TAG = "LeicaNeural"
     private const val TILE = 384
     private const val EDGE_LIMIT = 1280
+    /** Upper bound for the float pipeline; above this the heap cannot hold three full frames. */
+    private const val DEVELOP_EDGE_LIMIT = 2560
     private const val GRID1_CHANNELS = 32
     private const val GRID2_CHANNELS = 27
     private val STYLES = setOf("classic", "vivid")
@@ -79,6 +81,14 @@ internal object LeicaNeuralEngine {
      * Develops [file] in place. Returns false when the model could not run, in which
      * case the caller keeps the already saved frame untouched.
      */
+    /** Maps a look id to the neural style it asks for, or null when this look is a plain LUT. */
+    fun styleForLut(lutId: String?): String? = when (lutId) {
+        "leica_neural_identity_classic", "leica_neural_classic", "builtin_leica_neural_classic" -> "classic"
+        "leica_neural_identity_vivid", "leica_neural_vivid", "builtin_leica_neural_vivid" -> "vivid"
+        else -> null
+    }
+
+    /** Develops [file] in place. Returns false when the model could not run. */
     fun developInPlace(
         context: Context,
         file: File,
@@ -87,45 +97,16 @@ internal object LeicaNeuralEngine {
     ): Boolean {
         if (style !in STYLES || !file.isFile || file.length() == 0L) return false
         return try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.absolutePath, bounds)
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
-
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight)
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
+            val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
             val decoded = BitmapFactory.decodeFile(file.absolutePath, options) ?: return false
-            val working = fitEdge(decoded, EDGE_LIMIT)
-            if (working !== decoded) decoded.recycle()
-
-            val width = working.width
-            val height = working.height
-            val pixels = IntArray(width * height)
-            working.getPixels(pixels, 0, width, 0, 0, width, height)
-            working.recycle()
-
-            val linear = FloatArray(width * height * 3)
-            var index = 0
-            for (value in pixels) {
-                linear[index] = srgbToLinear(((value shr 16) and 0xFF) / 255f)
-                linear[index + 1] = srgbToLinear(((value shr 8) and 0xFF) / 255f)
-                linear[index + 2] = srgbToLinear((value and 0xFF) / 255f)
-                index += 3
-            }
-
-            val sessions = models(context, style)
-            val controls = analyse(sessions, linear, width, height)
-            val graded = renderTiles(sessions, linear, width, height, controls, style, onProgress)
-            val encoded = encode(graded, width, height)
-            applyM9Grain(encoded, readIso(file))
-
-            val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            output.setPixels(encoded, 0, width, 0, 0, width, height)
+            val output = developBitmap(context, decoded, style, readIso(file), onProgress) ?: return false
+            decoded.recycle()
             val scratch = File(file.parentFile, file.name + ".jtl")
             FileOutputStream(scratch).use { stream ->
                 output.compress(Bitmap.CompressFormat.JPEG, 95, stream)
             }
+            val width = output.width
+            val height = output.height
             output.recycle()
             if (scratch.length() <= 0L) {
                 scratch.delete()
@@ -146,6 +127,67 @@ internal object LeicaNeuralEngine {
         } catch (error: Throwable) {
             PLog.e(TAG, "develop failed", error)
             false
+        }
+    }
+
+    /**
+     * Develops [source] at its native resolution and returns a new bitmap.
+     * This is the path the capture pipeline uses: the graded bitmap is what gets
+     * written to the gallery and exported, so the model result is what the user sees.
+     */
+    fun developBitmap(
+        context: Context,
+        source: Bitmap,
+        style: String,
+        iso: Int = 400,
+        onProgress: (Int, Int) -> Unit = { _, _ -> },
+    ): Bitmap? {
+        if (style !in STYLES) return null
+        val started = System.currentTimeMillis()
+        return try {
+            val longest = max(source.width, source.height)
+            val scaled = if (longest > DEVELOP_EDGE_LIMIT) {
+                val factor = DEVELOP_EDGE_LIMIT.toFloat() / longest
+                Bitmap.createScaledBitmap(
+                    source,
+                    max(1, (source.width * factor).roundToInt()),
+                    max(1, (source.height * factor).roundToInt()),
+                    true,
+                )
+            } else null
+            val frame = scaled ?: source
+            val width = frame.width
+            val height = frame.height
+            val pixels = IntArray(width * height)
+            frame.getPixels(pixels, 0, width, 0, 0, width, height)
+
+            val linear = FloatArray(width * height * 3)
+            var index = 0
+            for (value in pixels) {
+                linear[index] = srgbToLinear(((value shr 16) and 0xFF) / 255f)
+                linear[index + 1] = srgbToLinear(((value shr 8) and 0xFF) / 255f)
+                linear[index + 2] = srgbToLinear((value and 0xFF) / 255f)
+                index += 3
+            }
+
+            val sessions = models(context, style)
+            val controls = analyse(sessions, linear, width, height)
+            val graded = renderTiles(sessions, linear, width, height, controls, style, onProgress)
+            val encoded = encode(graded, width, height)
+            applyM9Grain(encoded, iso)
+
+            val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            output.setPixels(encoded, 0, width, 0, 0, width, height)
+            val restored = if (scaled != null) {
+                Bitmap.createScaledBitmap(output, source.width, source.height, true)
+                    .also { output.recycle(); scaled.recycle() }
+            } else output
+            PLog.d(TAG, "developed " + width + "x" + height + " -> " + restored.width + "x" +
+                restored.height + " in " + (System.currentTimeMillis() - started) + " ms")
+            restored
+        } catch (error: Throwable) {
+            PLog.e(TAG, "develop failed", error)
+            null
         }
     }
 
@@ -176,7 +218,7 @@ internal object LeicaNeuralEngine {
         val session = if (portrait) sessions.portrait else sessions.landscape
         OnnxTensor.createTensor(
             environment,
-            directBuffer(proxy, proxy.size),
+            directBuffer(planarize(proxy, targetWidth, targetHeight), proxy.size),
             longArrayOf(1, 3, targetHeight.toLong(), targetWidth.toLong()),
         ).use { tensor ->
             session.run(mapOf("linear_rgb" to tensor)).use { result ->
@@ -258,8 +300,9 @@ internal object LeicaNeuralEngine {
                 val plane = patchWidth * patchHeight
                 val inputs = HashMap<String, OnnxTensor>()
                 try {
+                    val sourcePlanar = planarize(source, patchWidth, patchHeight)
                     inputs["source"] = OnnxTensor.createTensor(
-                        environment, directBuffer(source, source.size),
+                        environment, directBuffer(sourcePlanar, sourcePlanar.size),
                         longArrayOf(1, 3, patchHeight.toLong(), patchWidth.toLong()),
                     )
                     inputs["fine"] = OnnxTensor.createTensor(
@@ -498,6 +541,20 @@ internal object LeicaNeuralEngine {
             index += 3
         }
         return pixels
+    }
+
+    /** Converts interleaved RGB (H,W,3) into the planar NCHW layout the models expect. */
+    private fun planarize(hwc: FloatArray, width: Int, height: Int): FloatArray {
+        val plane = width * height
+        val planar = FloatArray(hwc.size)
+        var read = 0
+        for (i in 0 until plane) {
+            planar[i] = hwc[read]
+            planar[plane + i] = hwc[read + 1]
+            planar[2 * plane + i] = hwc[read + 2]
+            read += 3
+        }
+        return planar
     }
 
     private fun directBuffer(values: FloatArray, size: Int): FloatBuffer {
